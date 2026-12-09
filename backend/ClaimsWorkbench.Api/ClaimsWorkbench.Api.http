@@ -1,6 +1,72 @@
-@ClaimsWorkbench.Api_HostAddress = http://localhost:5124
+@baseUrl = http://localhost:5124
+@claimId = 1
+@rowVersion = REPLACE_WITH_ROW_VERSION_FROM_CLAIM_RESPONSE
 
-GET {{ClaimsWorkbench.Api_HostAddress}}/weatherforecast/
+### List the caseload
+GET {{baseUrl}}/api/claims?page=1&pageSize=10
 Accept: application/json
 
-###
+### Summary and open exposure
+GET {{baseUrl}}/api/claims/summary?adjusterId=1
+Accept: application/json
+
+### Claim detail (copy its rowVersion for the update requests below)
+GET {{baseUrl}}/api/claims/{{claimId}}
+Accept: application/json
+
+### Update claim status (replace rowVersion with the latest value)
+PATCH {{baseUrl}}/api/claims/{{claimId}}/status
+Content-Type: application/json
+
+{
+  "toStatus": "UnderReview",
+  "note": "Initial review started",
+  "rowVersion": "{{rowVersion}}"
+}
+
+### Add a claim note
+POST {{baseUrl}}/api/claims/{{claimId}}/notes
+Content-Type: application/json
+
+{
+  "note": "Photos received from the claimant"
+}
+
+### List repairers for a market
+GET {{baseUrl}}/api/repairers?market=India
+Accept: application/json
+
+### Assign or clear a repairer (null clears; use the current rowVersion)
+PATCH {{baseUrl}}/api/claims/{{claimId}}/repairer
+Content-Type: application/json
+
+{
+  "repairerId": null,
+  "rowVersion": "{{rowVersion}}"
+}
+
+### Message a repairer (assign a repairer first)
+POST {{baseUrl}}/api/claims/{{claimId}}/repairer-messages
+Content-Type: application/json
+
+{
+  "message": "Please provide an estimate for the reported damage."
+}
+
+### Upload a document (replace the sample path with a local PDF)
+POST {{baseUrl}}/api/claims/{{claimId}}/documents
+Content-Type: multipart/form-data; boundary=ClaimsWorkbenchBoundary
+
+--ClaimsWorkbenchBoundary
+Content-Disposition: form-data; name="file"; filename="claim-evidence.pdf"
+Content-Type: application/pdf
+
+< ./claim-evidence.pdf
+--ClaimsWorkbenchBoundary--
+
+### Download a document (use a document ID returned by the claim detail endpoint)
+GET {{baseUrl}}/api/claims/{{claimId}}/documents/1
+
+### Not-found error example
+GET {{baseUrl}}/api/claims/999999
+Accept: application/json
