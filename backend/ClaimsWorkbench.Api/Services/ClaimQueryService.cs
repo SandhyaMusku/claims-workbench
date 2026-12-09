@@ -96,6 +96,7 @@ public class ClaimQueryService(ClaimsDbContext db) : IClaimQueryService
             Claimant = new { claim.Claimant.Name, claim.Claimant.Phone, claim.Claimant.Email },
             Policy = new { claim.Policy.PolicyNumber, claim.Policy.CoverageLimit, claim.Policy.Market },
             Adjuster = claim.Adjuster.Name,
+            RepairerId = claim.RepairerId,
             Repairer = claim.Repairer?.Name,
             Documents = claim.Documents.Select(d => new { d.Id, d.FileName, d.UploadedAt }),
             Timeline = claim.Events.OrderByDescending(e => e.CreatedAt).Select(e => new

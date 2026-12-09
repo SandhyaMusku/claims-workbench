@@ -3,7 +3,7 @@ namespace ClaimsWorkbench.Api.Domain;
 public enum ClaimStatus { New, UnderReview, Approved, Rejected, Settled, Closed }
 public enum ClaimType { Motor, Property }
 public enum Priority { Low, Medium, High }
-public enum EventType { StatusChange, Note, Document }
+public enum EventType { StatusChange, Note, Document, RepairerMessage }
 
 public class Adjuster
 {

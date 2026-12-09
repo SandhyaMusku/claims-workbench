@@ -35,9 +35,12 @@ public static class Seed
         };
         var repairers = new[]
         {
-            new Repairer { Name = "QuickFix Auto",    Market = "India",     Contact = "quickfix@example.test" },
-            new Repairer { Name = "SafeBuild Repairs", Market = "UK",        Contact = "safebuild@example.test" },
-            new Repairer { Name = "Prime Restorations", Market = "Australia", Contact = "prime@example.test" }
+            new Repairer { Name = "QuickFix Auto",       Market = "India",     Contact = "quickfix@example.test" },
+            new Repairer { Name = "Hyderabad Auto Care", Market = "India",     Contact = "hydauto@example.test" },
+            new Repairer { Name = "SafeBuild Repairs",   Market = "UK",        Contact = "safebuild@example.test" },
+            new Repairer { Name = "LionCity Motors",     Market = "Singapore", Contact = "lioncity@example.test" },
+            new Repairer { Name = "Prime Restorations",  Market = "Australia", Contact = "prime@example.test" },
+            new Repairer { Name = "Gulf Restoration",    Market = "UAE",       Contact = "gulf@example.test" }
         };
 
         db.AddRange(adjusters); db.AddRange(policies); db.AddRange(claimants); db.AddRange(repairers);
@@ -53,6 +56,7 @@ public static class Seed
             var policy = policies[rnd.Next(policies.Length)];
             var status = statuses[rnd.Next(statuses.Length)];
             var closedOut = status is ClaimStatus.Settled or ClaimStatus.Closed or ClaimStatus.Rejected;
+            var local = repairers.Where(r => r.Market == policy.Market).ToList(); // repairers in the policy's market
             return new Claim
             {
                 ClaimNumber = $"CLM-{2026}{i:D4}",
@@ -65,7 +69,7 @@ public static class Seed
                 PolicyId = policy.Id,
                 ClaimantId = claimants[rnd.Next(claimants.Length)].Id,
                 AdjusterId = adjusters[rnd.Next(adjusters.Length)].Id,
-                RepairerId = rnd.Next(3) == 0 ? null : repairers[rnd.Next(repairers.Length)].Id
+                RepairerId = local.Count == 0 || rnd.Next(3) == 0 ? null : local[rnd.Next(local.Count)].Id
             };
         }).ToList();
 
